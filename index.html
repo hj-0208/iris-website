@@ -19511,7 +19511,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 </script>
 <script>(()=>{const f=()=>{document.querySelectorAll('#erp .er-rows .er-row__media').forEach(m=>{const w=m.clientWidth; if(w) m.style.setProperty('--erz',(w/560).toFixed(4));});};f();addEventListener('resize',f,{passive:true});addEventListener('iris:view',()=>requestAnimationFrame(f));})();</script>
-<script>(()=>{const h=document.getElementById('header'),hero=document.getElementById('hero');if(!h||!hero)return;const f=()=>{const home=!/^#(erp|mosida|bugodream|chumory|inquiry)$/.test(location.hash);const on=innerWidth<768&&home&&scrollY<hero.offsetHeight-52;h.classList.toggle('is-mhero',on);};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('hashchange',()=>requestAnimationFrame(f));addEventListener('iris:view',()=>requestAnimationFrame(f));})();</script>
+<script>(()=>{const h=document.getElementById('header'),hero=document.getElementById('hero');if(!h||!hero)return;const f=()=>{const home=!/^#(erp|mosida|bugodream|chumory|inquiry)$/.test(location.hash);const on=home&&(innerWidth<768?scrollY<hero.offsetHeight-52:innerWidth<1024&&scrollY<=8);/* 태블릿은 스크롤하면 영상이 좁아져 흰 로고가 안 보이므로 맨 위에서만 투명 */h.classList.toggle('is-mhero',on);};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('hashchange',()=>requestAnimationFrame(f));addEventListener('iris:view',()=>requestAnimationFrame(f));})();</script>
 <script>/* 서브페이지 메인(풀페이지): 1920×1080 시안을 화면에 맞춰 축소(--s), 모바일은 높이도 계산 */
 (() => { const secs = [...document.querySelectorAll('.fph')];
   /* 모바일 메인(피그마 375): [시안 기준 요소 x, y, 폭, 모바일 x, y, 폭] — 모시다·부고드림은 휴대폰 틀, 추모리는 편집 화면 틀 */
@@ -19682,7 +19682,7 @@ html body.is-sub .header.is-hidden ~ .ms-view .submenu, html body.is-sub .header
 }
 </style>
 <script>(()=>{const b=document.body,sub=()=>{b.classList.toggle('is-sub',/^#(erp|mosida|bugodream|chumory)$/.test(location.hash)||['erp','mosida','bugodream','chumory'].some(id=>{const v=document.getElementById(id);return v&&!v.hidden}));if(b.classList.contains('is-sub'))document.getElementById('header').classList.remove('is-hidden');};sub();addEventListener('hashchange',()=>requestAnimationFrame(sub));addEventListener('iris:view',()=>requestAnimationFrame(sub));addEventListener('scroll',sub,{passive:true});
-const m=document.querySelector('#hero .hero__media');if(!m||innerWidth>=768||scrollY>50||/^#(erp|mosida|bugodream|chumory|inquiry)$/.test(location.hash))return;b.classList.add('m-logo');const t0=performance.now();const tick=()=>{if(parseFloat(getComputedStyle(m).opacity)>0.3||performance.now()-t0>6000||scrollY>50){b.classList.remove('m-logo');return}requestAnimationFrame(tick)};requestAnimationFrame(tick);})();</script>
+const m=document.querySelector('#hero .hero__media');if(!m||innerWidth>=1024||scrollY>50||/^#(erp|mosida|bugodream|chumory|inquiry)$/.test(location.hash))return;b.classList.add('m-logo');const t0=performance.now();const tick=()=>{if(parseFloat(getComputedStyle(m).opacity)>0.3||performance.now()-t0>6000||scrollY>50){b.classList.remove('m-logo');return}requestAnimationFrame(tick)};requestAnimationFrame(tick);})();</script>
 <style id="e56">
 /* 모시다 폰: 링을 화면 위에 덮어 경계 흰 줄 제거, 줌 보정한 래디우스, 1번 카드는 폰 밖으로 확대 */
 html body #mosida#mosida#mosida .ms-row .ms-row__img { box-shadow: 0 12.48px 31.2px rgba(0,0,0,.12) !important; }
@@ -20080,6 +20080,32 @@ html body #mosida .ms-row.is-live .mo3 .mo-vp { animation-name: mo3Vp90 !importa
 <style id="e91">
 /* 모바일 메인 첫 화면: 영상 위 어두운 그라데이션을 덜 가리고(더 위에서 끝남), 단 지지 않게 촘촘한 부드러운 곡선으로 */
 @media (max-width: 767px) { html body #top .hero .hero__dim { background: linear-gradient(180deg, rgba(34,34,34,1) 0%, rgba(34,34,34,1) 24%, rgba(34,34,34,0.98) 30%, rgba(34,34,34,0.93) 35%, rgba(34,34,34,0.84) 39%, rgba(34,34,34,0.72) 42%, rgba(34,34,34,0.56) 45%, rgba(34,34,34,0.38) 48%, rgba(34,34,34,0.22) 51%, rgba(34,34,34,0.1) 54%, rgba(34,34,34,0.03) 57%, rgba(34,34,34,0) 60%) !important; } }
+</style>
+<style id="hdr-tablet">
+/* 태블릿(768~1023px): 헤더를 모바일과 동일하게(높이 52 · 로고 + 햄버거 메뉴 · 전체 화면 메뉴 · 항상 상단 고정) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root { --header-h: 52px; }
+  html body #header.header { height: 52px !important; position: fixed !important; top: 0 !important; transform: none !important; translate: none !important; transition: opacity .4s ease; }
+  html body.m-logo #header.header { opacity: 0 !important; pointer-events: none !important; }
+  html body #header .header__inner { height: 52px !important; padding: 0 16px !important; }
+  html body #header .header__logo img { width: 53px !important; height: auto !important; }
+  html body #header .header__inner > .btn--primary { display: none !important; }
+  html body #header .header__menu { display: flex; }
+  html body #header .header__nav#nav { position: fixed !important; inset: 52px 0 0 0 !important; height: calc(100vh - 52px); height: calc(100dvh - 52px); display: flex !important; flex-direction: column !important; align-items: stretch !important; background: #fff !important; box-shadow: none !important; overflow-y: auto; transform: translateY(-8px); opacity: 0; visibility: hidden; transition: all .25s; }
+  html body #header.is-open .header__nav#nav { transform: none; opacity: 1; visibility: visible; }
+  html:has(.header.is-open), html:has(.header.is-open) body { overflow: hidden !important; }
+  html body #header.header.is-open { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom-color: transparent !important; }
+  html body #header.header.is-open .header__logo img { filter: none !important; }
+  html body #header.header.is-open .header__menu span { background: #212529 !important; }
+  html body #header.header.is-mhero:not(.is-open) { background: transparent !important; box-shadow: none !important; border-bottom-color: transparent !important; }
+  html body #header.header.is-mhero:not(.is-open) .header__logo img { filter: brightness(0) invert(1) !important; }
+  html body #header.header.is-mhero:not(.is-open) .header__menu span { background: #fff !important; }
+}
+/* 모바일·태블릿 메뉴: '도입 문의'는 화면 아래 파란 버튼 */
+@media (max-width: 1023px) {
+  html body #header .header__nav#nav { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body #header .header__nav#nav > a.text-btn.nav-m-only { flex: none; justify-content: center !important; width: auto !important; height: 52px !important; margin: auto 20px 0 !important; border-radius: 99px !important; background: #0658d5 !important; color: #fff !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -0.4px !important; text-align: center !important; }
+}
 </style>
 </body>
 </html>
