@@ -17908,21 +17908,15 @@ document.addEventListener('DOMContentLoaded', function () {
   /* Header: 스크롤 그림자 + 모바일 메뉴 */
   const header = $('#header');
   const menuBtn = $('#menuBtn');
-  let lastY = scrollY;
   const onScroll = () => {
     const y = scrollY;
-    // 히어로 구간에서는 헤더를 숨기고, 히어로를 지나면 표시
+    // 히어로 구간에서는 헤더를 숨기고, 히어로를 지나면 스크롤 방향과 상관없이 상단에 고정
     const heroEl = document.getElementById('hero');
-    const inHero = !!heroEl && heroEl.offsetHeight > 0 && y < heroEl.offsetTop + heroEl.offsetHeight * 0.85; // 첫 화면(로고·영상·문구)에서는 헤더 숨김
+    const inHero = !!heroEl && heroEl.offsetHeight > 0 && y < heroEl.offsetTop + heroEl.offsetHeight - header.offsetHeight; // 첫 화면(로고·영상·문구)에서는 헤더 숨김
     const menuOpen = header.classList.contains('is-open');
     header.classList.toggle('is-intro', inHero && !menuOpen); // 히어로에서는 헤더 숨김
     header.classList.remove('is-over');
     header.classList.toggle('is-scrolled', y > 8);
-    // 아래로 스크롤하면 헤더 숨김, 위로 스크롤하면 다시 표시(메뉴·문의 창이 열려 있을 때는 유지)
-    const locked = header.classList.contains('is-open') || !document.getElementById('inquiry').hidden;
-    // 모든 페이지: 아래로 스크롤하면 헤더 숨김, 위로 올리면 다시 나타남
-    if (!locked && Math.abs(y - lastY) > 4) header.classList.toggle('is-hidden', y > lastY && y > header.offsetHeight && !['erp', 'mosida', 'bugodream', 'chumory'].some((id) => { const v = document.getElementById(id); return v && !v.hidden; }));
-    if (y <= header.offsetHeight) header.classList.remove('is-hidden');
     // 어두운 첫 화면(아이리스 ERP 히어로) 위에서는 투명 헤더(흰 글자), 그 아래로 내려가면 흰 헤더
     const curV = ['erp', 'mosida', 'bugodream', 'chumory'].map((id) => document.getElementById(id)).find((v) => v && !v.hidden);
     const erH = curV && curV.querySelector(':scope > section');
@@ -17930,7 +17924,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const lightHero = !!erH && erH.classList.contains('hx--cm');
     header.classList.toggle('is-dark', overHero && !lightHero); // 서비스 메인(파란·영상) 위: 투명 헤더 + 흰 로고·글자
     header.classList.toggle('is-clear', overHero && lightHero); // 밝은 메인(추모리) 위: 투명 헤더 + 원래 색 글자
-    lastY = y;
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('iris:view', () => requestAnimationFrame(onScroll)); // 페이지 전환 직후 헤더 상태(투명/흰색) 바로 맞춤
