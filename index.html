@@ -11227,7 +11227,8 @@ footer.footer.ft { background: var(--grey-900, #212529) !important; }
 .ftdd .ftd__btn { background-color: transparent; font-family: inherit; cursor: pointer; padding-right: 14px; }
 .ftdd .ftd__btn:hover, .ftdd.is-open .ftd__btn { background-color: #fff; color: var(--grey-900, #212529) !important; }
 .ftdd.is-open .ftd__ico img { filter: invert(1) brightness(.13); }
-.ftdd__chev { flex: none; transition: transform .2s ease; }
+.ftdd > button { min-width: 112px; justify-content: flex-start !important; } /* 폭을 정수로 고정: 꺽쇄가 소수점 위치에 걸려 삐뚤어 보이지 않게 */
+.ftdd__chev { display: block; flex: none; width: 16px; height: 16px; margin-left: auto; transition: transform .2s ease; } /* 닫힘 ∨ · 열림 ∧ */
 .ftdd.is-open .ftdd__chev { transform: rotate(180deg); }
 .ftdd__list { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; box-sizing: border-box; min-width: 144px; margin: 0; padding: 6px; list-style: none; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.28); opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity .18s ease, translate .22s cubic-bezier(.16,1,.3,1), visibility 0s .22s; }
 .ftdd.is-open .ftdd__list { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
@@ -11253,8 +11254,8 @@ footer.footer.ft { background: var(--grey-900, #212529) !important; }
   :is(.ftdd--iq, .ftdd--mft) .ftdd__list { left: auto; right: 0; border: 1px solid #e5eaef; box-shadow: 0 8px 28px rgba(0,20,70,.12); }
   .ftdd--iq .ftdd__list { bottom: auto; top: calc(100% + 8px); translate: 0 -8px; }
   :is(.ftdd--iq, .ftdd--mft).is-open .ftdd__list { translate: none; }
-  .ftdd--mft .ftdd__chev { rotate: 180deg; } /* 목록이 위로 열리므로 닫힘 상태는 위쪽 화살표 */
   .ftdd__list a { height: 44px; }
+  :is(.ftdd--iq, .ftdd--mft) > button { min-width: 108px; }
 }
 @media (max-width: 767px) {
   html body #inquiry .iq2-head .ftdd--iq { position: relative; right: auto; top: auto; align-self: flex-start; margin-top: 6px; }
@@ -17928,7 +17929,7 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="ftd__right">
         <div class="ftdd" id="ftDocs">
-          <button type="button" class="ftd__btn" aria-expanded="false" aria-controls="ftDocsList"><span class="ftd__ico" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjciIGhlaWdodD0iMTIuNyIgdmlld0JveD0iMCAwIDEyLjcgMTIuNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikljb24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuOTUgNy44NzcyN1YxMS40NDA5QzExLjk1IDExLjU3NTkgMTEuODk2NCAxMS43MDU0IDExLjgwMDkgMTEuODAwOUMxMS43MDU0IDExLjg5NjQgMTEuNTc1OSAxMS45NSAxMS40NDA5IDExLjk1SDEuMjU5MDlDMS4xMjQwNyAxMS45NSAwLjk5NDU4MiAxMS44OTY0IDAuODk5MTA5IDExLjgwMDlDMC44MDM2MzYgMTEuNzA1NCAwLjc1IDExLjU3NTkgMC43NSAxMS40NDA5VjcuODc3MjdNMy42NzcyNyA1LjIwNTI1TDYuMzUgNy44NzcyN0w5LjAyMjczIDUuMjA1MjVNNi4zNSAwLjc1VjcuODc1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=" alt="" width="12.7" height="12.7" /></span>소개서<svg class="ftdd__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="ftd__btn" aria-expanded="false" aria-controls="ftDocsList"><span class="ftd__ico" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjciIGhlaWdodD0iMTIuNyIgdmlld0JveD0iMCAwIDEyLjcgMTIuNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikljb24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuOTUgNy44NzcyN1YxMS40NDA5QzExLjk1IDExLjU3NTkgMTEuODk2NCAxMS43MDU0IDExLjgwMDkgMTEuODAwOUMxMS43MDU0IDExLjg5NjQgMTEuNTc1OSAxMS45NSAxMS40NDA5IDExLjk1SDEuMjU5MDlDMS4xMjQwNyAxMS45NSAwLjk5NDU4MiAxMS44OTY0IDAuODk5MTA5IDExLjgwMDlDMC44MDM2MzYgMTEuNzA1NCAwLjc1IDExLjU3NTkgMC43NSAxMS40NDA5VjcuODc3MjdNMy42NzcyNyA1LjIwNTI1TDYuMzUgNy44NzcyN0w5LjAyMjczIDUuMjA1MjVNNi4zNSAwLjc1VjcuODc1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=" alt="" width="12.7" height="12.7" /></span>소개서<svg class="ftdd__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="ftdd__list" id="ftDocsList">
             <li><a href="https://drive.google.com/uc?export=download&amp;id=1SpmkZfn-26y-2oWfjlokyoTlHQWl9HXz" rel="noopener" aria-label="회사소개서 PDF 다운로드">회사소개서</a></li>
             <li><a href="/iris-service-brochure.pdf" download="아이리스_서비스소개서.pdf" aria-label="서비스소개서 PDF 다운로드">서비스소개서</a></li>
@@ -17946,6 +17947,14 @@ document.querySelectorAll('.ftdd').forEach((box) => {
   const btn = box.querySelector('button');
   const set = (on) => { box.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', String(on)); };
   btn.addEventListener('click', () => set(!box.classList.contains('is-open')));
+  // 화면 배율(110·125·150% 등)에서 꺽쇄 중심이 픽셀 사이에 걸리면 좌우가 달라 보여, 중심을 가장 가까운 픽셀 경계로 맞춤
+  const chev = box.querySelector('.ftdd__chev');
+  const crisp = () => {
+    chev.style.translate = 'none'; const r = chev.getBoundingClientRect(), k = devicePixelRatio; if (!r.width) return;
+    const c = (r.left + r.width / 2) * k; chev.style.translate = `${((Math.round(c) - c) / k).toFixed(4)}px 0.001px`; // left는 브라우저가 반올림해 효과가 없어 translate로 옮김
+  };
+  crisp(); addEventListener('load', crisp); addEventListener('resize', crisp); addEventListener('hashchange', () => requestAnimationFrame(crisp));
+  if (window.ResizeObserver) new ResizeObserver(crisp).observe(btn);
   box.querySelectorAll('.ftdd__list a').forEach((a) => a.addEventListener('click', () => set(false)));
   document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('is-open')) { set(false); btn.focus(); } });
