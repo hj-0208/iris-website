@@ -2935,7 +2935,7 @@ main { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 
 
 /* 추모리(마지막 패널): 패널이 끝날 때 이미지가 잘리지 않고 글자와 함께 위로 올라가며 사라짐 */
-@media (min-width: 1024px) { .svc-panel--chumo.is-release .svc-panel__media { position: absolute; } }
+@media (min-width: 1024px) { .svc-panel--chumo.is-release .svc-panel__media { position: absolute; } .svc-panel--erp.is-release .svc-panel__inner { position: relative; } .svc-panel--erp.is-release .svc-panel__media { position: absolute; } }
 
 
 
@@ -19138,7 +19138,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (prog) {
         const sr2 = (() => { const a = $('#svc-erp').getBoundingClientRect(), b = $('.services').getBoundingClientRect(); return { top: a.top, bottom: b.bottom }; })(); // 제목 영역 동안엔 점 표시 안 함
         prog.classList.toggle('is-show', !$('main#top').hidden && sr2.top <= vh * 0.5 && sr2.bottom >= vh * 0.5);
-        let cur = 0; panels.forEach((p, i) => { if (p.getBoundingClientRect().top <= vh * 0.5) cur = i; });
+        let cur = 0; panels.forEach((p, i) => { if (p.offsetHeight && p.getBoundingClientRect().top <= vh * 0.5) cur = i; });
         progBars.forEach((b, i) => b.classList.toggle('is-on', i === cur));
       }
       // 첫 패널(ERP)은 들어올 때 덮이지 않고 패널과 함께 올라온 뒤, 가운데에 닿으면 고정
@@ -19194,7 +19194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     addEventListener('resize', update);
     update();
     // 메인 화면 넘김(데스크톱 휠): 휠 한 번에 다음(이전) 영역으로 이동
-    // 영상 → 문장 1 → 문장 2 → ERP → 부고드림 → 모시다 → 추모리 → 보안 체계 → 고객 후기 제목 → 후기 카드 → 도입 문의 → 푸터
+    // 영상 → 문장 1 → 문장 2 → 서비스(ERP) → 보안 체계 → 고객 후기 제목 → 후기 카드 → 도입 문의 → 푸터
     (() => {
       const absTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
       // 멈추는 자리: 창 크기가 바뀌어도 맞도록 휠을 굴릴 때마다 계산
@@ -19202,7 +19202,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [0];
         const mom = $('#top .moments'), sec = $('#top .sec'), rv = $('#top .rv'), cta = $('#contact');
         if (mom && mom.offsetHeight) { const t = absTop(mom), run = Math.max(0, mom.offsetHeight - vh); out.push(t + run * 0.12, t + run * 0.62); }
-        out.push(...panels.map(absTop));
+        out.push(absTop(panels[0])); // 서비스 영역은 첫 화면(ERP)에서만 멈추고 다음은 바로 보안 체계
         if (sec && sec.offsetHeight) { // 제목 + 카드 묶음이 헤더 아래 화면의 가운데에 오는 자리
           const hd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64;
           const a = absTop($('.sec__title', sec)), l = $('.sec__list', sec), b = absTop(l) + l.offsetHeight;
@@ -19224,8 +19224,23 @@ document.addEventListener('DOMContentLoaded', function () {
       let animating = false, run = 0, endT = 0, lastWheel = 0, lastAbs = 0, held = false;
       const go = (y, from) => {
         animating = true; held = true; const id = ++run;
+        // ERP ↔ 보안 체계: 사이의 부고드림·모시다·추모리를 이동하는 동안만 접어 화면에 스쳐 지나가지 않게 하고, 도착하면 되돌림
+        const sec = $('#top .sec'), erpTop = absTop(panels[0]), rest = panels.slice(1), vh = innerHeight, goal = y;
+        const nearErp = (v) => v < absTop(rest[0]) - 4 && v > erpTop - 4, nearSec = (v) => v >= absTop(sec) - vh * 0.5;
+        const fold = !!(sec && sec.offsetHeight && ((nearErp(from) && nearSec(y)) || (nearSec(from) && nearErp(y))));
+        const jump = (v) => { lenis.resize(); window.scrollTo({ top: v, behavior: 'instant' }); lenis.scrollTo(v, { immediate: true, force: true }); };
+        if (fold) {
+          const before = absTop(sec);
+          rest.forEach((p) => p.style.setProperty('display', 'none', 'important')); panels[0].classList.add('is-release');
+          const cut = before - absTop(sec);
+          if (y > from) { y -= cut; jump(from); } else { from -= cut; jump(from); }
+        }
         const dur = Math.min(1.25, Math.max(0.85, Math.abs(y - from) / 1100));
-        const end = () => { if (id !== run || !animating) return; animating = false; endT = performance.now(); };
+        const end = () => {
+          if (id !== run || !animating) return;
+          if (fold) { rest.forEach((p) => p.style.removeProperty('display')); panels[0].classList.remove('is-release'); jump(goal); }
+          animating = false; endT = performance.now();
+        };
         lenis.scrollTo(y, { duration: dur, easing: (x) => 1 - Math.pow(1 - x, 3), force: true, lock: true, onComplete: end });
         setTimeout(end, dur * 1000 + 350);
       };
@@ -19237,7 +19252,7 @@ document.addEventListener('DOMContentLoaded', function () {
         lastWheel = e.timeStamp; lastAbs = ab;
         if (animating || ab < 4) return;
         // 트랙패드 관성(점점 작아지는 입력)은 같은 동작으로 보고 무시, 새로 굴리거나 휠을 계속 굴리면 다음 영역으로
-        const fresh = gap > 400 || (gap > 180 && ab >= prev * 0.95) || ab > prev * 1.6 + 4, rolling = ab >= 80 && ab >= prev && now - endT > 320;
+        const fresh = (gap > 400 && ab >= 10) || (gap > 180 && ab >= prev * 0.95) || ab > prev * 1.6 + 4, rolling = ab >= 80 && ab >= prev && now - endT > 320;
         if (held && !fresh && !rolling) return;
         const y = lenis.scroll, all = stops();
         const target = e.deltaY > 0 ? all.find((t) => t > y + 4) : all.reverse().find((t) => t < y - 4);
@@ -20062,7 +20077,14 @@ html body #top .rv .rv-dith { background-image: url(data:image/png;base64,iVBORw
 /* 보안 체계 아래 흰 여백 줄여 너무 위로 올라가지 않게 */
 @media (min-width: 768px) { html body #top .sec { padding-bottom: 160px !important; } }
 /* 메인 도입 문의 버튼 hover(피그마 1019:6738): 연하늘 바탕 #e0f5ff · 파란 글자 */
-#contact#contact .cta__btn--v2 { transition: opacity .6s ease 1.05s, translate .9s cubic-bezier(.16,1,.3,1) 1.05s, background-color .25s ease, color .25s ease !important; }
+#contact#contact .cta__btn--v2 { transition: opacity .6s ease, translate 1.05s cubic-bezier(.16,1,.3,1), background-color .25s ease, color .25s ease !important; }
+/* 메인 도입 문의(PC·태블릿): 제목 두 줄과 버튼이 같은 순간(.cta.is-in)에 같은 속도로 함께 떠오름 */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  #contact .cta__title .rl-in { translate: none !important; opacity: 1 !important; transition: none !important; }
+  #contact .cta__title .cta__line .ln { transition: translate 1.05s cubic-bezier(.16,1,.3,1), opacity .6s ease !important; transition-delay: 0s !important; }
+  #contact:not(.is-in) .cta__title .cta__line .ln { translate: 0 105% !important; opacity: 0 !important; }
+  #contact:not(.is-in) .cta__btn--v2 { translate: 0 40px; opacity: 0; }
+}
 #contact#contact .cta__btn--v2:hover { background: #e0f5ff !important; color: #0658d5 !important; }
 #contact#contact .cta__btn--v2:active { background: #cdeeff !important; color: #0658d5 !important; }
 </style>
