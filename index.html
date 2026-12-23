@@ -11481,7 +11481,9 @@ html:is(:not([data-view]), [data-view="main"]) #top { margin-bottom: 0 !importan
       const vis = rows.filter((r) => !r.closest('[hidden]') && r.offsetParent !== null);
       const c = hh() + (innerHeight - hh()) / 2;
       let best = null, bd = Infinity;
-      vis.forEach((r) => {
+      const subs = window.__irisSubStops && window.__irisSubStops(); // 서브페이지는 휠과 같은 자리로 맞춤(스크롤바·키보드로 움직였을 때)
+      if (subs) subs.forEach((g) => { if (dir && (g - from) * dir < -1) return; const d = g - y; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = g; } });
+      else vis.forEach((r) => {
         const b = r.getBoundingClientRect(); const g = b.top + scrollY + b.height / 2 - c;
         if (dir && (g - from) * dir < -1) return;   // 이미 지나친 행으로는 되돌아가지 않음
         const d = g - y; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = g; }
@@ -19251,12 +19253,45 @@ document.querySelectorAll('.ftdd').forEach((box) => {
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
     update();
-    // 메인 화면 넘김(데스크톱 휠): 휠 한 번에 다음(이전) 영역으로 이동
+    // 메인·서브페이지 넘김(데스크톱 휠): 휠 한 번에 다음(이전) 영역으로 이동
     // 영상 → 문장 → 서비스(ERP) → 보안 체계 → 고객 후기(제목 → 카드가 한 번에 이어짐) → 도입 문의 + 푸터
     (() => {
       const absTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+      // 서브페이지(ERP·부고드림·모시다·추모리): 휠 한 번에 다음 섹션 내용이 헤더 아래 화면의 정중앙에 오는 자리
+      const SUB = {
+        erp: ['.er-s1__row', ['.er-sec--feat .er-head', '.er-rows .er-row'], '.er-rows .er-row', ['.er-bn__head', '.er-bn__list']],
+        bugodream: ['.bd2__list .bd-row', ['.bd-ben__head', '.bd-benefit__list']],
+        mosida: ['.ms-features .ms-row'],
+        chumory: ['.cm-features .cm-row'],
+      };
+      const subStops = (view) => {
+        const root = document.getElementById(view), vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [0];
+        const hd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64, area = vh - hd;
+        const shown = (e) => !!e && e.offsetParent !== null && e.offsetHeight > 0;
+        // 행은 이미지 기준(글과 이미지가 같은 중심선), 혜택 목록은 아래 여백을 뺀 마지막 글자까지를 내용으로 봄
+        const box = (e) => {
+          const img = e.querySelector('.bd-row__img, .ms-row__img'), ps = /__list/.test(e.className) ? $$('p', e).filter(shown) : [];
+          const k = shown(img) ? img : e, t = absTop(k);
+          return [t, ps.length ? Math.max(...ps.map((x) => absTop(x) + x.offsetHeight)) : t + k.offsetHeight];
+        };
+        const mid = (a, b) => out.push((a + b) / 2 - (hd + vh) / 2);
+        let used = null;
+        SUB[view].forEach((sel) => {
+          if (typeof sel === 'string') { $$(sel, root).filter(shown).forEach((e) => { if (e !== used) mid(...box(e)); }); return; }
+          const a = $(sel[0], root), b = $(sel[1], root); if (!shown(b)) return;
+          const B = box(b); used = b;
+          if (!shown(a)) { mid(...B); return; }
+          const A = box(a);
+          if (B[1] - A[0] <= area - 40) mid(A[0], B[1]); else { mid(...A); mid(...B); } // 제목과 첫 내용이 한 화면에 들어오면 묶어서 가운데
+        });
+        out.push(max); // 하단 문의 + 푸터
+        return out.map((v) => Math.round(Math.min(max, Math.max(0, v)))).sort((x, y) => x - y);
+      };
+      const subView = () => { const v = document.documentElement.dataset.view, e = SUB[v] && document.getElementById(v); return e && !e.hidden ? v : ''; };
+      window.__irisSubStops = () => { const v = subView(); return v ? subStops(v) : null; };
       // 멈추는 자리: 창 크기가 바뀌어도 맞도록 휠을 굴릴 때마다 계산
       const stops = () => {
+        const sub = subView(); if (sub) return subStops(sub);
         const vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [0];
         const mom = $('#top .moments'), sec = $('#top .sec'), rv = $('#top .rv'), cta = $('#contact');
         if (mom && mom.offsetHeight) { const t = absTop(mom), run = Math.max(0, mom.offsetHeight - vh); out.push(t + run * 0.4); }
@@ -19314,7 +19349,7 @@ document.querySelectorAll('.ftdd').forEach((box) => {
         setTimeout(end, dur * 1000 + 350);
       };
       addEventListener('wheel', (e) => {
-        if (innerWidth < 1024 || reduced || !lenis || lenis.isStopped || e.ctrlKey || $('main#top').hidden) return;
+        if (innerWidth < 1024 || reduced || !lenis || lenis.isStopped || e.ctrlKey || ($('main#top').hidden && !subView())) return;
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || innerScroll(e.target)) return;
         e.preventDefault(); e.stopImmediatePropagation();
         const now = performance.now(), gap = e.timeStamp - lastWheel, ab = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1), prev = lastAbs;
