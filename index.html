@@ -2935,7 +2935,7 @@ main { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 
 
 /* 추모리(마지막 패널): 패널이 끝날 때 이미지가 잘리지 않고 글자와 함께 위로 올라가며 사라짐 */
-@media (min-width: 1024px) { .svc-panel--chumo.is-release .svc-panel__media { position: absolute; } .svc-panel--erp.is-release .svc-panel__inner { position: relative; } .svc-panel--erp.is-release .svc-panel__media { position: absolute; } }
+@media (min-width: 1024px) { .svc-panel--chumo.is-release .svc-panel__media { position: absolute; } :is(.svc-panel--erp, .svc-panel--bugo, .svc-panel--mosida).is-release .svc-panel__inner { position: relative; } :is(.svc-panel--erp, .svc-panel--bugo, .svc-panel--mosida).is-release .svc-panel__media { position: absolute; } }
 
 
 
@@ -19254,7 +19254,7 @@ document.querySelectorAll('.ftdd').forEach((box) => {
     addEventListener('resize', update);
     update();
     // 메인·서브페이지 넘김(데스크톱 휠): 휠 한 번에 다음(이전) 영역으로 이동
-    // 영상 → 문장 → 서비스(ERP) → 보안 체계 → 고객 후기(제목 → 카드가 한 번에 이어짐) → 도입 문의 + 푸터
+    // 영상 → 문장 → 서비스(ERP, 가만히 있으면 자동으로 넘어감) → 보안 체계 → 고객 후기(제목 → 카드가 한 번에 이어짐) → 도입 문의 + 푸터
     (() => {
       const absTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
       // 서브페이지(ERP·부고드림·모시다·추모리): 휠 한 번에 다음 섹션 내용이 헤더 아래 화면의 정중앙에 오는 자리
@@ -19315,20 +19315,23 @@ document.querySelectorAll('.ftdd').forEach((box) => {
         return false;
       };
       let animating = false, slowAt = 0, goalY = 0, run = 0, endT = 0, lastWheel = 0, lastAbs = 0, held = false;
-      const go = (y, from) => {
+      const go = (y, from, auto) => {
         animating = true; held = true; const id = ++run;
-        // ERP ↔ 보안 체계: 사이의 부고드림·모시다·추모리를 이동하는 동안만 접어 화면에 스쳐 지나가지 않게 하고, 도착하면 되돌림
-        const sec = $('#top .sec'), erpTop = absTop(panels[0]), rest = panels.slice(1), vh = innerHeight, goal = y;
-        const nearErp = (v) => v < absTop(rest[0]) - 4 && v > erpTop - 4, nearSec = (v) => v >= absTop(sec) - vh * 0.5;
-        const fold = !!(sec && sec.offsetHeight && ((nearErp(from) && nearSec(y)) || (nearSec(from) && nearErp(y))));
+        // 서비스 ↔ 보안 체계(또는 뒤 서비스 → ERP): 사이에 낀 서비스 화면은 이동하는 동안만 접어 스쳐 지나가지 않게 하고, 도착하면 되돌림
+        const sec = $('#top .sec'), vh = innerHeight, goal = y, onMain = !!(sec && sec.offsetHeight), n = panels.length;
+        // 위치 → 순서: -1 서비스 위, 0~3 서비스, 4 보안 체계 이후
+        const idx = (v) => (v >= absTop(sec) - vh * 0.5 ? n : panels.reduce((k, p, i) => (v >= absTop(p) - 4 ? i : k), -1));
+        const iFrom = onMain ? idx(from) : -1, iTo = onMain ? idx(y) : -1, lo = Math.min(iFrom, iTo), hi = Math.max(iFrom, iTo);
+        const rest = lo >= 0 ? panels.slice(lo + 1, hi) : [], fold = rest.length > 0, edge = hi === n && lo >= 0 ? panels[lo] : null;
         const jump = (v) => { lenis.resize(); window.scrollTo({ top: v, behavior: 'instant' }); lenis.scrollTo(v, { immediate: true, force: true }); };
         if (fold) {
           const before = absTop(sec);
-          rest.forEach((p) => p.style.setProperty('display', 'none', 'important')); panels[0].classList.add('is-release');
+          rest.forEach((p) => p.style.setProperty('display', 'none', 'important')); if (edge) edge.classList.add('is-release');
           const cut = before - absTop(sec);
           if (y > from) { y -= cut; jump(from); } else { from -= cut; jump(from); }
         }
         let dur = Math.min(1.25, Math.max(0.85, Math.abs(y - from) / 1100)), ease = (x) => 1 - Math.pow(1 - x, 3);
+        if (auto) { dur = 1.3; ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); } // 저절로 넘어갈 때는 부드럽게 출발해 부드럽게 멈춤
         // 보안 체계 → 고객 후기: 제목 자리에서 속도를 늦춰 읽을 틈을 주고, 멈추지 않은 채 카드까지 이어 감
         const rv = $('#top .rv'); slowAt = 0; goalY = goal;
         if (rv && rv.offsetHeight) {
@@ -19342,8 +19345,8 @@ document.querySelectorAll('.ftdd').forEach((box) => {
         }
         const end = () => {
           if (id !== run || !animating) return;
-          if (fold) { rest.forEach((p) => p.style.removeProperty('display')); panels[0].classList.remove('is-release'); jump(goal); }
-          animating = false; endT = performance.now();
+          if (fold) { rest.forEach((p) => p.style.removeProperty('display')); if (edge) edge.classList.remove('is-release'); jump(goal); }
+          animating = false; endT = performance.now(); arm();
         };
         lenis.scrollTo(y, { duration: dur, easing: ease, force: true, lock: true, onComplete: end });
         setTimeout(end, dur * 1000 + 350);
@@ -19363,6 +19366,23 @@ document.querySelectorAll('.ftdd').forEach((box) => {
         const target = e.deltaY > 0 ? all.find((t) => t > y + 4) : all.reverse().find((t) => t < y - 4);
         if (target !== undefined) go(target, lenis.scroll);
       }, { capture: true, passive: false });
+      // 서비스 화면 자동 넘김(PC): 가만히 보고 있으면 ERP → 부고드림 → 모시다 → 추모리로 저절로 이어지고 추모리에서 멈춤
+      const WAIT = [4000, 5500, 5000]; // 각 화면에 머무는 시간(부고드림은 5초 모션이 한 번 끝난 뒤)
+      let autoT = 0, idleT = 0;
+      const resting = () => { // 지금 가만히 보고 있는 서비스 화면 순서(없으면 -1)
+        if (innerWidth < 1024 || reduced || !lenis || lenis.isStopped || animating || $('main#top').hidden) return -1;
+        const y = lenis.scroll; return panels.findIndex((p) => { const t = absTop(p); return y >= t - 4 && y <= t + p.offsetHeight - innerHeight + 4; });
+      };
+      const arm = () => {
+        clearTimeout(autoT);
+        const k = resting(); if (k < 0 || k >= WAIT.length || !panels[k + 1]) return;
+        autoT = setTimeout(() => {
+          if (resting() !== k) return;
+          if (document.hidden || panels[k].querySelector('a:hover, a:focus-visible, button:focus-visible')) { arm(); return; } // 다른 탭을 보거나 '자세히 보기'를 누르려는 중이면 기다림
+          go(absTop(panels[k + 1]), lenis.scroll, true);
+        }, WAIT[k]);
+      };
+      addEventListener('scroll', () => { clearTimeout(autoT); clearTimeout(idleT); idleT = setTimeout(arm, 200); }, { passive: true });
     })();
     // 스크롤이 멈췄을 때 패널이 정렬 구간 가까이 있으면 텍스트·이미지가 맞춰지는 위치로 살짝 끌어당김
     let snapT = 0;
