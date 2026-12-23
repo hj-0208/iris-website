@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17.6499" height="9.17794" viewBox="0 0 17.6499 9.17794" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_366" fill="white">
+<path d="M0 2.82398C0 1.26434 1.26434 0 2.82398 0H14.8259C16.3855 0 17.6499 1.26434 17.6499 2.82398V6.35396C17.6499 7.9136 16.3855 9.17794 14.8259 9.17794H2.82398C1.26434 9.17794 0 7.9136 0 6.35395V2.82398Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path id="outline" opacity="0.35" d="M2.82398 9.17794H14.8259C16.3855 9.17794 17.6499 7.9136 17.6499 6.35396V2.82398C17.6499 1.26434 16.3855 0 14.8259 0H2.82398C1.26434 0 0 1.26434 0 2.82398V6.35395C0 7.9136 1.26434 9.17794 2.82398 9.17794Z" stroke-width="1.48977" stroke="black" mask="url(#stroke0_0_366)"/>
+</svg>

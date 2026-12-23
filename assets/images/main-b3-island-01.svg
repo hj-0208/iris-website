@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="52.669" height="14.7094" viewBox="0 0 52.669 14.7094" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="dynamic-island">
+<rect id="cutout" x="0.00025068" width="52.1945" height="14.7094" rx="7.35469" fill="#030303"/>
+<circle id="camera-cutout" cx="44.4218" cy="7.41166" r="4.56475" fill="#0E0B0F"/>
+<circle id="lens" cx="44.4224" cy="7.41181" r="2.53597" fill="#161424"/>
+<circle id="sensor" cx="44.4218" cy="7.41165" r="1.52158" fill="#0F0F2A"/>
+<circle id="sensor_2" cx="44.4211" cy="6.90461" r="0.507195" fill="#393752"/>
+</g>
+</svg>
