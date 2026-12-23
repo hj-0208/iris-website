@@ -11228,13 +11228,29 @@ footer.footer.ft { background: var(--grey-900, #212529) !important; }
 .ftdd.is-open .ftdd__list { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
 .ftdd__list a { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.14px; color: #212529; white-space: nowrap; text-decoration: none; }
 .ftdd__list a:hover, .ftdd__list a:focus-visible { background: #f1f3f5; color: #0658d5; outline: none; }
-@media (max-width: 1023px) { .ftdd__list { right: auto; left: 0; } .ftdd--iq { display: none; } }
+@media (max-width: 1023px) { .ftdd__list { right: auto; left: 0; } }
 /* 도입 문의 페이지 '소개서': 푸터와 같은 목록, 버튼 아래로 열림 */
 @media (min-width: 1024px) {
   html body #inquiry .iq2-head .ftdd--iq { flex: none; margin: 0 0 5px; }
   html body #inquiry .iq2-head .ftdd--iq .iq__pdf { margin: 0; padding-right: 14px; cursor: pointer; }
   html body #inquiry .ftdd--iq.is-open .iq__pdf { background: #f4f7fd; }
   .ftdd--iq .ftdd__list { bottom: auto; top: calc(100% + 8px); translate: 0 -8px; border: 1px solid #e5eaef; box-shadow: 0 8px 28px rgba(0,20,70,.12); }
+}
+/* 모바일·태블릿 '소개서': 도입 문의는 제목 줄 오른쪽(아래로 열림), 모바일 푸터는 약관 줄 오른쪽(위로 열림) */
+@media (max-width: 1023px) {
+  html body #inquiry .iq2-head { position: relative; }
+  html body #inquiry .iq2-head .ftdd--iq { position: absolute; right: 20px; top: 28px; z-index: 5; }
+  html body #inquiry .iq2-head .ftdd--iq .iq__pdf, html body .ftdd--mft .iq__pdf { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box; height: 36px; margin: 0; padding: 0 12px 0 16px; border: 1.25px solid #dae0e6; border-radius: 99px; background: #fff; font-family: "Pretendard", sans-serif; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: -0.14px; color: #0658d5; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ftdd .iq__pdf::before { content: ""; position: absolute; inset: -5px 0; } /* 터치 영역 44px 이상 */
+  .ftdd .iq__pdf-ico { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
+  .ftdd .iq__pdf-ico img { display: block; width: 12.7px; height: 12.7px; }
+  html body .ftdd.is-open .iq__pdf { background: #f4f7fd !important; }
+  :is(.ftdd--iq, .ftdd--mft) .ftdd__list { left: auto; right: 0; border: 1px solid #e5eaef; box-shadow: 0 8px 28px rgba(0,20,70,.12); }
+  .ftdd--iq .ftdd__list { bottom: auto; top: calc(100% + 8px); translate: 0 -8px; }
+  :is(.ftdd--iq, .ftdd--mft).is-open .ftdd__list { translate: none; }
+  .ftdd--mft .ftdd__chev { rotate: 180deg; } /* 목록이 위로 열리므로 닫힘 상태는 위쪽 화살표 */
+  .ftdd__list a { height: 44px; }
+  .mft__end { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ftdd__list, .ftdd__chev { transition: none; } }
 .ftd__privacy { font-weight: 700; }
@@ -17890,7 +17906,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 <!-- 개인정보 수집 및 이용 동의(피그마 769:28161): 도입 문의의 '전체보기'로 열림 -->
-<footer class="footer ft"><div class="mft is-open"><p class="mft__toggle">아이리스코퍼레이션 사업자 정보</p><div class="mft__info" id="mftInfo"><p><span>대표이사</span><b>김종근</b></p><p><span>사업자번호</span><b>572-86-02259</b></p><p><span>주소</span><b>서울특별시 강남구 강남대로 500, 5층</b></p><p><span>이메일</span><b>sales@iriscorp.co.kr</b></p><p><span>고객센터</span><b>02-784-7779</b></p><p class="mft__copy">© 2026 IRIS Co., Ltd. All rights reserved.</p></div><div class="mft__links"><a href="https://bugodream.com/policy/view/17" target="_blank" rel="noopener">서비스이용약관</a><i aria-hidden="true">|</i><a href="https://bugodream.com/policy/view/3" target="_blank" rel="noopener" class="mft__privacy">개인정보 처리방침</a></div></div>
+<footer class="footer ft"><div class="mft is-open"><p class="mft__toggle">아이리스코퍼레이션 사업자 정보</p><div class="mft__info" id="mftInfo"><p><span>대표이사</span><b>김종근</b></p><p><span>사업자번호</span><b>572-86-02259</b></p><p><span>주소</span><b>서울특별시 강남구 강남대로 500, 5층</b></p><p><span>이메일</span><b>sales@iriscorp.co.kr</b></p><p><span>고객센터</span><b>02-784-7779</b></p><p class="mft__copy">© 2026 IRIS Co., Ltd. All rights reserved.</p></div><div class="mft__end"><div class="mft__links"><a href="https://bugodream.com/policy/view/17" target="_blank" rel="noopener">서비스이용약관</a><i aria-hidden="true">|</i><a href="https://bugodream.com/policy/view/3" target="_blank" rel="noopener" class="mft__privacy">개인정보 처리방침</a></div><div class="ftdd ftdd--mft"><button type="button" class="iq__pdf" aria-expanded="false" aria-controls="mftDocsList"><span class="iq__pdf-ico" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjciIGhlaWdodD0iMTIuNyIgdmlld0JveD0iMCAwIDEyLjcgMTIuNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikljb24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuOTUgNy44NzcyN1YxMS40NDA5QzExLjk1IDExLjU3NTkgMTEuODk2NCAxMS43MDU0IDExLjgwMDkgMTEuODAwOUMxMS43MDU0IDExLjg5NjQgMTEuNTc1OSAxMS45NSAxMS40NDA5IDExLjk1SDEuMjU5MDlDMS4xMjQwNyAxMS45NSAwLjk5NDU4MiAxMS44OTY0IDAuODk5MTA5IDExLjgwMDlDMC44MDM2MzYgMTEuNzA1NCAwLjc1IDExLjU3NTkgMC43NSAxMS40NDA5VjcuODc3MjdNMy42NzcyNyA1LjIwNTI1TDYuMzUgNy44NzcyN0w5LjAyMjczIDUuMjA1MjVNNi4zNSAwLjc1VjcuODc1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMDY1OEQ1Ii8+CjwvZz4KPC9zdmc+Cg==" alt="" width="12.7" height="12.7"></span>소개서<svg class="ftdd__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="ftdd__list" id="mftDocsList"><li><a href="https://drive.google.com/uc?export=download&amp;id=1SpmkZfn-26y-2oWfjlokyoTlHQWl9HXz" rel="noopener" aria-label="회사소개서 PDF 다운로드">회사소개서</a></li><li><a href="/iris-service-brochure.pdf" download="아이리스_서비스소개서.pdf" aria-label="서비스소개서 PDF 다운로드">서비스소개서</a></li></ul></div></div></div>
   <div class="ftd">
     <p class="ftd__name">아이리스코퍼레이션</p>
     <div class="ftd__body">
@@ -17916,7 +17932,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </footer>
 
 <script>
-/* '소개서' 드롭다운(푸터·도입 문의): 버튼으로 열고 닫음, 바깥 클릭·Esc·항목 선택 시 닫힘 */
+/* '소개서' 드롭다운(푸터·모바일 푸터·도입 문의): 버튼으로 열고 닫음, 바깥 클릭·Esc·항목 선택 시 닫힘 */
 document.querySelectorAll('.ftdd').forEach((box) => {
   const btn = box.querySelector('button');
   const set = (on) => { box.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', String(on)); };
