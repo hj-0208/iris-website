@@ -18303,9 +18303,20 @@ document.addEventListener('DOMContentLoaded', function () {
   (() => {
     const c = $('.cta--rise'); if (!c) return;
     if (reduced || !('IntersectionObserver' in window)) { c.classList.add('is-in'); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { c.classList.add('is-in'); io.unobserve(c); } }), { rootMargin: '0px 0px -40% 0px' });
-    io.observe(c);
-    addEventListener('iris:view', (ev) => { if (ev.detail && ev.detail.contains(c)) { c.classList.remove('is-in'); io.observe(c); } });
+    // 섹션이 올라오는 도중에 모션이 끝나 안 보이지 않도록, 자리에 거의 도착했을 때(또는 중간에 스크롤이 멈췄을 때) 시작
+    // 섹션이 화면 아래로 완전히 벗어나면 초기화 → 다시 내려오면 또 떠오름
+    let idle = 0;
+    const check = () => {
+      clearTimeout(idle);
+      if (!c.offsetParent) return;
+      const top = c.getBoundingClientRect().top, vh = innerHeight;
+      if (top >= vh) { c.classList.remove('is-in'); return; }
+      if (c.classList.contains('is-in')) return;
+      if (top <= vh * 0.08) c.classList.add('is-in');
+      else if (top < vh * 0.6) idle = setTimeout(() => c.classList.add('is-in'), 160);
+    };
+    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+    addEventListener('iris:view', (ev) => { if (ev.detail && ev.detail.contains(c)) { c.classList.remove('is-in'); requestAnimationFrame(check); } });
   })();
 
   // 추모리 패널: 고정이 풀리는 순간(패널 바닥이 화면 바닥에 닿을 때)부터 이미지를 고정 해제해 글자와 같이 올라가게
@@ -20089,11 +20100,12 @@ html body #top .rv .rv-dith { background-image: url(data:image/png;base64,iVBORw
 /* 보안 체계 아래 흰 여백 줄여 너무 위로 올라가지 않게 */
 @media (min-width: 768px) { html body #top .sec { padding-bottom: 160px !important; } }
 /* 메인 도입 문의 버튼 hover(피그마 1019:6738): 연하늘 바탕 #e0f5ff · 파란 글자 */
-#contact#contact .cta__btn--v2 { transition: opacity .6s ease, translate 1.05s cubic-bezier(.16,1,.3,1), background-color .25s ease, color .25s ease !important; }
-/* 메인 도입 문의(PC·태블릿): 제목 두 줄과 버튼이 같은 순간(.cta.is-in)에 같은 속도로 함께 떠오름 */
+#contact#contact .cta__btn--v2 { transition: opacity .6s ease .12s, translate 1.05s cubic-bezier(.16,1,.3,1) .12s, background-color .25s ease, color .25s ease !important; }
+/* 메인 도입 문의(PC·태블릿): 제목 두 줄과 버튼이 같은 순간(.cta.is-in)에 함께 떠오름(둘째 줄과 버튼은 .12초 차이로 동시에) */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   #contact .cta__title .rl-in { translate: none !important; opacity: 1 !important; transition: none !important; }
   #contact .cta__title .cta__line .ln { transition: translate 1.05s cubic-bezier(.16,1,.3,1), opacity .6s ease !important; transition-delay: 0s !important; }
+  #contact .cta__title .cta__line + .cta__line .ln { transition-delay: .12s !important; } /* 첫 줄 → 둘째 줄 순서로 */
   #contact:not(.is-in) .cta__title .cta__line .ln { translate: 0 105% !important; opacity: 0 !important; }
   #contact:not(.is-in) .cta__btn--v2 { translate: 0 40px; opacity: 0; }
 }
