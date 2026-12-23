@@ -11217,6 +11217,19 @@ footer.footer.ft { background: var(--grey-900, #212529) !important; }
 .ftd__btn:hover { background: #fff; color: var(--grey-900, #212529) !important; }
 .ftd__btn:hover .ftd__ico img { filter: invert(1) brightness(.13); }
 .ftd__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* 푸터 '소개서' 드롭다운: 버튼이 화면 맨 아래라 목록은 위로 열림 */
+.ftdd { position: relative; }
+.ftdd .ftd__btn { background-color: transparent; font-family: inherit; cursor: pointer; padding-right: 14px; }
+.ftdd .ftd__btn:hover, .ftdd.is-open .ftd__btn { background-color: #fff; color: var(--grey-900, #212529) !important; }
+.ftdd.is-open .ftd__ico img { filter: invert(1) brightness(.13); }
+.ftdd__chev { flex: none; transition: transform .2s ease; }
+.ftdd.is-open .ftdd__chev { transform: rotate(180deg); }
+.ftdd__list { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; box-sizing: border-box; min-width: 144px; margin: 0; padding: 6px; list-style: none; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.28); opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity .18s ease, translate .22s cubic-bezier(.16,1,.3,1), visibility 0s .22s; }
+.ftdd.is-open .ftdd__list { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
+.ftdd__list a { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.14px; color: #212529; white-space: nowrap; text-decoration: none; }
+.ftdd__list a:hover, .ftdd__list a:focus-visible { background: #f1f3f5; color: #0658d5; outline: none; }
+@media (max-width: 1023px) { .ftdd__list { right: auto; left: 0; } }
+@media (prefers-reduced-motion: reduce) { .ftdd__list, .ftdd__chev { transition: none; } }
 .ftd__privacy { font-weight: 700; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .ftd__body { flex-direction: column; align-items: flex-start; gap: 32px; }
@@ -17874,12 +17887,32 @@ document.addEventListener('DOMContentLoaded', function () {
         <p class="ftd__copy">© 2026 IRIS Corporation. All rights reserved.</p>
       </div>
       <div class="ftd__right">
-        <a class="ftd__btn" href="https://drive.google.com/uc?export=download&amp;id=1SpmkZfn-26y-2oWfjlokyoTlHQWl9HXz" rel="noopener" aria-label="회사소개서 PDF 다운로드"><span class="ftd__ico" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjciIGhlaWdodD0iMTIuNyIgdmlld0JveD0iMCAwIDEyLjcgMTIuNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikljb24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuOTUgNy44NzcyN1YxMS40NDA5QzExLjk1IDExLjU3NTkgMTEuODk2NCAxMS43MDU0IDExLjgwMDkgMTEuODAwOUMxMS43MDU0IDExLjg5NjQgMTEuNTc1OSAxMS45NSAxMS40NDA5IDExLjk1SDEuMjU5MDlDMS4xMjQwNyAxMS45NSAwLjk5NDU4MiAxMS44OTY0IDAuODk5MTA5IDExLjgwMDlDMC44MDM2MzYgMTEuNzA1NCAwLjc1IDExLjU3NTkgMC43NSAxMS40NDA5VjcuODc3MjdNMy42NzcyNyA1LjIwNTI1TDYuMzUgNy44NzcyN0w5LjAyMjczIDUuMjA1MjVNNi4zNSAwLjc1VjcuODc1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=" alt="" width="12.7" height="12.7" /></span>회사소개서</a>
+        <div class="ftdd" id="ftDocs">
+          <button type="button" class="ftd__btn" aria-expanded="false" aria-controls="ftDocsList"><span class="ftd__ico" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyLjciIGhlaWdodD0iMTIuNyIgdmlld0JveD0iMCAwIDEyLjcgMTIuNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikljb24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuOTUgNy44NzcyN1YxMS40NDA5QzExLjk1IDExLjU3NTkgMTEuODk2NCAxMS43MDU0IDExLjgwMDkgMTEuODAwOUMxMS43MDU0IDExLjg5NjQgMTEuNTc1OSAxMS45NSAxMS40NDA5IDExLjk1SDEuMjU5MDlDMS4xMjQwNyAxMS45NSAwLjk5NDU4MiAxMS44OTY0IDAuODk5MTA5IDExLjgwMDlDMC44MDM2MzYgMTEuNzA1NCAwLjc1IDExLjU3NTkgMC43NSAxMS40NDA5VjcuODc3MjdNMy42NzcyNyA1LjIwNTI1TDYuMzUgNy44NzcyN0w5LjAyMjczIDUuMjA1MjVNNi4zNSAwLjc1VjcuODc1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=" alt="" width="12.7" height="12.7" /></span>소개서<svg class="ftdd__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul class="ftdd__list" id="ftDocsList">
+            <li><a href="https://drive.google.com/uc?export=download&amp;id=1SpmkZfn-26y-2oWfjlokyoTlHQWl9HXz" rel="noopener" aria-label="회사소개서 PDF 다운로드">회사소개서</a></li>
+            <li><a href="/iris-service-brochure.pdf" download="아이리스_서비스소개서.pdf" aria-label="서비스소개서 PDF 다운로드">서비스소개서</a></li>
+          </ul>
+        </div>
         <div class="ftd__links"><a href="https://bugodream.com/policy/view/17" target="_blank" rel="noopener">서비스이용약관</a><img class="ftd__bar" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxIDEyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0ifCIgZD0iTTEgMTJIMFYwSDFWMTJaIiBmaWxsPSIjQURCNUJEIi8+Cjwvc3ZnPgo=" alt="" width="1" height="12" /><a href="https://bugodream.com/policy/view/3" target="_blank" rel="noopener" class="ftd__privacy">개인정보처리방침</a></div>
       </div>
     </div>
   </div>
 </footer>
+
+<script>
+/* 푸터 '소개서' 드롭다운: 버튼으로 열고 닫음, 바깥 클릭·Esc·항목 선택 시 닫힘 */
+(() => {
+  const box = document.getElementById('ftDocs'); if (!box) return;
+  const btn = box.querySelector('.ftd__btn');
+  const set = (on) => { box.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => set(!box.classList.contains('is-open')));
+  box.querySelectorAll('.ftdd__list a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('is-open')) { set(false); btn.focus(); } });
+  box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) set(false); });
+})();
+</script>
 
 <div class="modal iq iq--pv" id="privacy" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
   <div class="modal__dim js-close-privacy"></div>
