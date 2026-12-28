@@ -1365,7 +1365,8 @@
         }
         return false;
       };
-      let animating = false, slowAt = 0, goalY = 0, run = 0, endT = 0, lastWheel = 0, lastAbs = 0, held = false;
+      let animating = false, slowAt = 0, goalY = 0, run = 0, endT = 0, lastWheel = 0, lastAbs = 0, held = false, readUntil = 0;
+      const READ = 2000; // 고객 후기 카드가 다 놓인 뒤 읽을 수 있게 머무는 시간(ms)
       const go = (y, from, auto) => {
         animating = true; held = true; const id = ++run;
         // 서비스 ↔ 보안 체계(또는 뒤 서비스 → ERP): 사이에 낀 서비스 화면은 이동하는 동안만 접어 스쳐 지나가지 않게 하고, 도착하면 되돌림
@@ -1384,7 +1385,7 @@
         let dur = Math.min(1.25, Math.max(0.85, Math.abs(y - from) / 1100)), ease = (x) => 1 - Math.pow(1 - x, 3);
         if (auto) { dur = 1.3; ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); } // 저절로 넘어갈 때는 부드럽게 출발해 부드럽게 멈춤
         // 보안 체계 → 고객 후기: 제목 자리에서 속도를 늦춰 읽을 틈을 주고, 멈추지 않은 채 카드까지 이어 감
-        const rv = $('#top .rv'); slowAt = 0; goalY = goal;
+        const rv = $('#top .rv'); slowAt = 0; goalY = goal; readUntil = 0;
         if (rv && rv.offsetHeight) {
           const t = absTop(rv), len = Math.max(0, rv.offsetHeight - vh), title = t + len * 0.16;
           if (from < title - vh * 0.4 && Math.abs(y - (t + len * 0.72)) < 4) {
@@ -1396,8 +1397,9 @@
         }
         const end = () => {
           if (id !== run || !animating) return;
+          if (slowAt && Math.abs(lenis.scroll - goal) > 2 && performance.now() - slowAt < 8000) { setTimeout(end, 50); return; } // 느린 기기: 카드가 실제로 도착한 뒤부터 셈
           if (fold) { rest.forEach((p) => p.style.removeProperty('display')); if (edge) edge.classList.remove('is-release'); jump(goal); }
-          animating = false; endT = performance.now(); arm(); if (queued >= 0) { const k = queued; queued = -1; show(k); }
+          animating = false; endT = performance.now(); if (slowAt) readUntil = endT + READ; arm(); if (queued >= 0) { const k = queued; queued = -1; show(k); }
         };
         lenis.scrollTo(y, { duration: dur, easing: ease, force: true, lock: true, onComplete: end });
         setTimeout(end, dur * 1000 + 350);
@@ -1410,8 +1412,9 @@
         lastWheel = e.timeStamp; lastAbs = ab;
         // 트랙패드 관성(점점 작아지는 입력)은 같은 동작으로 보고 무시, 새로 굴리거나 휠을 계속 굴리면 다음 영역으로
         const fresh = (gap > 400 && ab >= 10) || (gap > 180 && ab >= prev * 0.95) || ab > prev * 1.6 + 4, rolling = ab >= 80 && ab >= prev && now - endT > 320;
-        // 이동 중에는 받지 않되, 고객 후기의 긴 이동은 카드가 올라온 뒤라면 새 휠로 바로 넘어갈 수 있게 함
-        const skip = animating && slowAt && fresh && now - slowAt > 2400;
+        // 고객 후기: 카드가 올라오는 중이거나 막 놓였을 때 아래로 굴린 휠은 무시해 카드를 읽을 틈을 줌. 위로 되돌아가는 것만 허용
+        if (e.deltaY > 0 && now < readUntil) return;
+        const skip = animating && slowAt && fresh && e.deltaY < 0 && now - slowAt > 2400;
         if (ab < 4 || (animating && !skip) || (held && !fresh && !rolling)) return;
         const y = skip ? goalY : lenis.scroll, all = stops();
         const target = e.deltaY > 0 ? all.find((t) => t > y + 4) : all.reverse().find((t) => t < y - 4);
