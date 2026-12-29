@@ -1420,8 +1420,8 @@
         const target = e.deltaY > 0 ? all.find((t) => t > y + 4) : all.reverse().find((t) => t < y - 4);
         if (target !== undefined) go(target, lenis.scroll);
       }, { capture: true, passive: false });
-      // 서비스 화면 자동 넘김(PC): 가만히 보고 있으면 ERP → 부고드림 → 모시다 → 추모리로 저절로 이어지고 추모리에서 멈춤
-      const WAIT = [4000, 5500, 5000]; // 각 화면에 머무는 시간(부고드림은 5초 모션이 한 번 끝난 뒤)
+      // 서비스 화면 자동 넘김(PC): 가만히 보고 있으면 ERP → 부고드림 → 모시다 → 추모리로 저절로 이어지고, 추모리 다음에는 다시 ERP로 돌아가 반복
+      const WAIT = [4000, 5500, 5000, 6300]; // 각 화면에 머무는 시간(부고드림은 5초, 추모리는 6.8초 모션이 한 번 끝난 뒤)
       let autoT = 0, idleT = 0, manual = false, queued = -1;
       // 점 누르기: 해당 서비스를 바로 보여 줌. 직접 고른 화면이 저절로 바뀌지 않게 자동 넘김은 멈춤
       const inSvc = () => { const m = scrollY + innerHeight / 2, l = panels[panels.length - 1]; return m >= absTop(panels[0]) && m < absTop(l) + l.offsetHeight; };
@@ -1439,11 +1439,11 @@
         clearTimeout(autoT);
         if (manual && !animating && !inSvc()) manual = false; // 서비스 영역을 벗어나면 자동 넘김을 다시 켬
         if (manual) return;
-        const k = resting(); if (k < 0 || k >= WAIT.length || !panels[k + 1]) return;
+        const k = resting(); if (k < 0 || k >= WAIT.length || !panels[k]) return;
         autoT = setTimeout(() => {
           if (resting() !== k) return;
           if (document.hidden || panels[k].querySelector('a:hover, a:focus-visible, button:focus-visible')) { arm(); return; } // 다른 탭을 보거나 '자세히 보기'를 누르려는 중이면 기다림
-          go(absTop(panels[k + 1]), lenis.scroll, true);
+          go(absTop(panels[(k + 1) % panels.length]), lenis.scroll, true);
         }, WAIT[k]);
       };
       addEventListener('scroll', () => { clearTimeout(autoT); clearTimeout(idleT); idleT = setTimeout(arm, 200); }, { passive: true });
