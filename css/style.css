@@ -27982,3 +27982,18 @@ html body #top #svc-erp .erp-pop img {
     transition: none !important;
   }
 }
+
+/* 메인 서비스: 추모리 → ERP로 이어지는 동안만 ERP를 추모리 아래에 붙임(js/app.js goFirst) */
+@media (min-width: 1024px) {
+  html body #top .services.is-wrap {
+    display: flex !important;
+    flex-direction: column;
+  }
+  html body #top .services.is-wrap > .svc-panel {
+    flex: none;
+    width: 100%;
+  }
+  html body #top .services.is-wrap > .svc-panel--erp {
+    order: 1;
+  }
+}
