@@ -24569,9 +24569,9 @@ html body #header.header.is-dark.is-scrolled .header__menu span, html body #head
   background: #343a40 !important;
 }
 
-/* 헤더 '도입 문의' 버튼: 글자가 위로 약 0.9px 치우쳐 보이던 것 → 위아래 여백 같게 */
+/* 헤더 '도입 문의' 버튼: 위쪽 보정값(2.25px) 때문에 글자가 아래로 치우쳐 보이던 것 → 위아래 여백 같게 */
 html body #header .btn.btn--primary {
-  padding-top: 2.25px !important;
+  padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
 
