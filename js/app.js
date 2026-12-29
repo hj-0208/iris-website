@@ -1422,13 +1422,13 @@
       }, { capture: true, passive: false });
       // 서비스 화면 자동 넘김(PC): 가만히 보고 있으면 ERP → 부고드림 → 모시다 → 추모리로 저절로 이어지고, 추모리 다음에는 다시 ERP로 돌아가 반복
       const WAIT = [4000, 5500, 5000, 6300]; // 각 화면에 머무는 시간(부고드림은 5초, 추모리는 6.8초 모션이 한 번 끝난 뒤)
-      let autoT = 0, idleT = 0, manual = false, queued = -1;
-      // 점 누르기: 해당 서비스를 바로 보여 줌. 직접 고른 화면이 저절로 바뀌지 않게 자동 넘김은 멈춤
-      const inSvc = () => { const m = scrollY + innerHeight / 2, l = panels[panels.length - 1]; return m >= absTop(panels[0]) && m < absTop(l) + l.offsetHeight; };
+      let autoT = 0, idleT = 0, queued = -1;
+      // 점 누르기: 해당 서비스를 바로 보여 주고, 도착한 화면부터 자동 넘김을 다시 시작
       const show = (k) => {
-        const y = absTop(panels[k]); manual = true; clearTimeout(autoT);
+        const y = absTop(panels[k]); clearTimeout(autoT);
         if (reduced || !lenis) window.scrollTo({ top: y, behavior: 'instant' });
         else if (Math.abs(y - lenis.scroll) > 2) go(y, lenis.scroll);
+        else arm(); // 지금 보고 있는 서비스를 누르면 머무는 시간만 처음부터
       };
       $$('.svc-prog__dot').forEach((b, k) => b.addEventListener('click', () => { if (animating) queued = k; else show(k); })); // 이동 중에 누르면 도착한 뒤 이어서 이동
       const resting = () => { // 지금 가만히 보고 있는 서비스 화면 순서(없으면 -1)
@@ -1437,8 +1437,6 @@
       };
       const arm = () => {
         clearTimeout(autoT);
-        if (manual && !animating && !inSvc()) manual = false; // 서비스 영역을 벗어나면 자동 넘김을 다시 켬
-        if (manual) return;
         const k = resting(); if (k < 0 || k >= WAIT.length || !panels[k]) return;
         autoT = setTimeout(() => {
           if (resting() !== k) return;
